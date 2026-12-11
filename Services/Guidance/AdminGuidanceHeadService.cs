@@ -427,6 +427,13 @@ public class AdminGuidanceHeadService
         });
     }
 
+    private static string NormalizeCounselorTitle(string? title) => title?.Trim() switch
+    {
+        "Guidance Associate" => "Guidance Associate",
+        "Guidance Staff" => "Guidance Staff",
+        _ => "Registered Guidance Counselor"
+    };
+
     public async Task<GuidanceResult<GuidanceCounselorListItemDto>> CreateCounselorAsync(
         CreateCounselorRequest request, CancellationToken ct)
     {
@@ -461,7 +468,7 @@ public class AdminGuidanceHeadService
         _context.GuidanceCounselorProfiles.Add(new GuidanceCounselorProfile
         {
             UserId = user.Id,
-            Title = "Registered Guidance Counselor",
+            Title = NormalizeCounselorTitle(request.Title),
             Room = "Guidance and Counseling Center",
             Phone = request.Phone,
             Department = request.Department,
@@ -515,7 +522,7 @@ public class AdminGuidanceHeadService
             _context.GuidanceCounselorProfiles.Add(profile);
         }
 
-        profile.Title = "Registered Guidance Counselor";
+        profile.Title = NormalizeCounselorTitle(request.Title);
         profile.Room = "Guidance and Counseling Center";
         profile.Department = NullIfBlank(request.Department);
         profile.Phone = NullIfBlank(request.Phone);
